@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App — Redis + Golang</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F9F8F7; color: #2C2C2B; min-height: 100vh; }
+header { background: #fff; border-bottom: 1px solid #E6E5E3; padding: 16px 32px; display: flex; align-items: center; gap: 12px; }
+.logo { width: 36px; height: 36px; background: #E53935; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; }
+h1 { font-size: 18px; font-weight: 600; }
+h1 span { font-size: 13px; color: #7D7A75; font-weight: 400; margin-left: 6px; }
+.container { max-width: 640px; margin: 40px auto; padding: 0 24px; }
+.add-box { background: #fff; border: 1px solid #E6E5E3; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+.add-box h2 { font-size: 14px; font-weight: 600; color: #7D7A75; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+.input-row { display: flex; gap: 8px; }
+input[type=text] { flex: 1; padding: 10px 14px; border: 1px solid #E6E5E3; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s; }
+input[type=text]:focus { border-color: #2783DE; }
+.btn { padding: 10px 18px; background: #2783DE; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+.btn:hover { background: #1a6fc4; }
+.todos-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.todos-header h2 { font-size: 14px; font-weight: 600; color: #7D7A75; text-transform: uppercase; letter-spacing: 0.05em; }
+.count { font-size: 12px; background: #F0EFED; padding: 3px 10px; border-radius: 20px; color: #7D7A75; }
+.todo-item { background: #fff; border: 1px solid #E6E5E3; border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; animation: fadeIn 0.25s ease; transition: border-color 0.2s; }
+.todo-item:hover { border-color: #2783DE; }
+.todo-item.done { opacity: 0.6; }
+.todo-check { width: 22px; height: 22px; border: 2px solid #E6E5E3; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+.todo-item.done .todo-check { background: #46A171; border-color: #46A171; color: #fff; }
+.todo-check:hover { border-color: #2783DE; }
+.todo-text { flex: 1; }
+.todo-judul { font-size: 15px; }
+.todo-item.done .todo-judul { text-decoration: line-through; color: #7D7A75; }
+.todo-meta { font-size: 11px; color: #7D7A75; margin-top: 3px; }
+.todo-status { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.status-done { background: #E8F1EC; color: #46A171; }
+.status-pending { background: #F0EFED; color: #7D7A75; }
+.btn-del { background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 4px; border-radius: 6px; transition: color 0.2s; }
+.btn-del:hover { color: #E56458; background: #FCE9E7; }
+.empty { text-align: center; padding: 40px; color: #7D7A75; background: #fff; border: 1px dashed #E6E5E3; border-radius: 12px; }
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+.status-bar { background: #E5F2FC; border: 1px solid #b3d7f5; border-radius: 8px; padding: 8px 14px; margin-bottom: 16px; font-size: 13px; color: #1a5fa3; display: none; }
+.error-bar { background: #FCE9E7; border: 1px solid #f4b8b3; border-radius: 8px; padding: 8px 14px; margin-bottom: 16px; font-size: 13px; color: #9b3b34; display: none; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📝</div>
+  <h1>Todo App <span>— Golang + Redis</span></h1>
+</header>
+<div class="container">
+  <div id="statusBar" class="status-bar"></div>
+  <div id="errorBar" class="error-bar"></div>
+
+  <div class="add-box">
+    <h2>Tambah Todo Baru</h2>
+    <div class="input-row">
+      <input type="text" id="inputJudul" placeholder="Masukkan tugas baru..." onkeydown="if(event.key==='Enter')tambahTodo()">
+      <button class="btn" onclick="tambahTodo()">+ Tambah</button>
+    </div>
+  </div>
+
+  <div class="todos-header">
+    <h2>Daftar Tugas</h2>
+    <span class="count" id="todoCount">0 tugas</span>
+  </div>
+
+  <div id="todoList"></div>
+</div>
+
+<script>
+const API = 'http://localhost:8080';
+
+function showStatus(msg) {
+  const el = document.getElementById('statusBar');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 2500);
+}
+function showError(msg) {
+  const el = document.getElementById('errorBar');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+async function loadTodos() {
+  try {
+    const res = await fetch(`${API}/todos`);
+    const json = await res.json();
+    const todos = json.data || [];
+    const list = document.getElementById('todoList');
+    const count = document.getElementById('todoCount');
+    count.textContent = `${todos.length} tugas`;
+    if (todos.length === 0) {
+      list.innerHTML = `<div class="empty"><div class="empty-icon">📋</div>Belum ada tugas.<br>Tambahkan tugas pertamamu!</div>`;
+      return;
+    }
+    todos.sort((a,b) => b.id - a.id);
+    list.innerHTML = todos.map(t => `
+      <div class="todo-item ${t.selesai ? 'done' : ''}" id="todo-${t.id}">
+        <div class="todo-check" onclick="toggleTodo(${t.id})">${t.selesai ? '✓' : ''}</div>
+        <div class="todo-text">
+          <div class="todo-judul">${t.judul}</div>
+          <div class="todo-meta">🕒 ${t.dibuat} &nbsp;&bull;&nbsp; ID: ${t.id}</div>
+        </div>
+        <span class="todo-status ${t.selesai ? 'status-done' : 'status-pending'}">${t.selesai ? '✅ Selesai' : '⏳ Belum'}</span>
+        <button class="btn-del" onclick="hapusTodo(${t.id})">🗑️</button>
+      </div>`).join('');
+  } catch(e) {
+    showError('❌ Tidak bisa terhubung ke server. Pastikan server Golang sudah berjalan!');
+  }
+}
+
+async function tambahTodo() {
+  const input = document.getElementById('inputJudul');
+  const judul = input.value.trim();
+  if (!judul) { showError('Judul tidak boleh kosong!'); return; }
+  try {
+    const res = await fetch(`${API}/todos`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({judul})
+    });
+    if (res.ok) {
+      input.value = '';
+      showStatus('✅ Tugas berhasil ditambahkan!');
+      loadTodos();
+    }
+  } catch(e) { showError('❌ Gagal menambah tugas. Server belum jalan?'); }
+}
+
+async function toggleTodo(id) {
+  try {
+    await fetch(`${API}/todos/${id}`, { method: 'PUT' });
+    showStatus('✅ Status tugas diperbarui!');
+    loadTodos();
+  } catch(e) { showError('❌ Gagal update tugas.'); }
+}
+
+async function hapusTodo(id) {
+  try {
+    await fetch(`${API}/todos/${id}`, { method: 'DELETE' });
+    showStatus('🗑️ Tugas berhasil dihapus!');
+    loadTodos();
+  } catch(e) { showError('❌ Gagal hapus tugas.'); }
+}
+
+loadTodos();
+</script>
+</body>
+</html>
