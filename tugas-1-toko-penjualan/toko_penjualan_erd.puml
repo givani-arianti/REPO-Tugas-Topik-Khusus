@@ -1,0 +1,279 @@
+@startuml toko_penjualan_erd
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #000000
+skinparam arrowColor #000000
+
+' Define the entity classes
+entity "pelanggan" as pelanggan {
+  *id : int
+  --
+  nama_perusahaan : varchar(50)
+  nama_depan : varchar(50)
+  nama_belakang : varchar(50)
+  email : varchar(50)
+  jabatan : varchar(50)
+  telepon_bisnis : varchar(25)
+  telepon_rumah : varchar(25)
+  telepon_mobile : varchar(25)
+  no_fax : varchar(25)
+  alamat : longtext
+  kota : varchar(50)
+  provinsi : varchar(50)
+  kode_pos : varchar(15)
+  negara : varchar(50)
+  situs_web : longtext
+  catatan : longtext
+  lampiran : longblob
+}
+
+entity "karyawan" as karyawan {
+  *id : int
+  --
+  nama_perusahaan : varchar(50)
+  nama_depan : varchar(50)
+  nama_belakang : varchar(50)
+  email : varchar(50)
+  jabatan : varchar(50)
+  telepon_bisnis : varchar(25)
+  telepon_rumah : varchar(25)
+  telepon_mobile : varchar(25)
+  no_fax : varchar(25)
+  alamat : longtext
+  kota : varchar(50)
+  provinsi : varchar(50)
+  kode_pos : varchar(15)
+  negara : varchar(50)
+  situs_web : longtext
+  catatan : longtext
+  lampiran : longblob
+}
+
+entity "hak_akses" as hak_akses {
+  *id : int
+  --
+  nama_hak_akses : varchar(50)
+}
+
+entity "karyawan_hak_akses" as karyawan_hak_akses {
+  *karyawan_id : int
+  *hak_akses_id : int
+}
+
+entity "produk" as produk {
+  *id : int
+  --
+  kode_produk : varchar(25)
+  nama_produk : varchar(50)
+  deskripsi : longtext
+  harga_standar : decimal(19,4)
+  harga_jual : decimal(19,4)
+  level_pemesanan_ulang : int
+  level_target : int
+  jumlah_per_unit : varchar(50)
+  dihentikan : tinyint
+  jumlah_pemesanan_minimum : int
+  kategori : varchar(50)
+  ids_supplier : longtext
+  lampiran : longblob
+}
+
+entity "pesanan" as pesanan {
+  *id : int
+  --
+  karyawan_id : int
+  pelanggan_id : int
+  tanggal_pesanan : datetime
+  tanggal_pengiriman : datetime
+  perusahaan_pengiriman_id : int
+  nama_pengiriman : varchar(50)
+  alamat_pengiriman : longtext
+  kota_pengiriman : varchar(50)
+  provinsi_pengiriman : varchar(50)
+  kode_pos_pengiriman : varchar(50)
+  negara_pengiriman : varchar(50)
+  biaya_pengiriman : decimal(19,4)
+  pajak : decimal(19,4)
+  jenis_pembayaran : varchar(50)
+  tanggal_pembayaran : datetime
+  catatan : longtext
+  tarif_pajak : double
+  status_pajak_id : tinyint
+  status_id : tinyint
+}
+
+entity "detail_pesanan" as detail_pesanan {
+  *id : int
+  --
+  pesanan_id : int
+  produk_id : int
+  jumlah : decimal(18,4)
+  harga_unit : decimal(19,4)
+  diskon : double
+  status_id : int
+  tanggal_dialokasikan : datetime
+  pesanan_pembelian_id : int
+  inventori_id : int
+}
+
+entity "invoice" as invoice {
+  *id : int
+  --
+  pesanan_id : int
+  tanggal_invoice : datetime
+  tanggal_jatuh_tempo : datetime
+  pajak : decimal(19,4)
+  pengiriman : decimal(19,4)
+  jumlah_terhutang : decimal(19,4)
+}
+
+entity "pemasok" as pemasok {
+  *id : int
+  --
+  nama_perusahaan : varchar(50)
+  nama_depan : varchar(50)
+  nama_belakang : varchar(50)
+  email : varchar(50)
+  jabatan : varchar(50)
+  telepon_bisnis : varchar(25)
+  telepon_rumah : varchar(25)
+  telepon_mobile : varchar(25)
+  no_fax : varchar(25)
+  alamat : longtext
+  kota : varchar(50)
+  provinsi : varchar(50)
+  kode_pos : varchar(15)
+  negara : varchar(50)
+  situs_web : longtext
+  catatan : longtext
+  lampiran : longblob
+}
+
+entity "pesanan_pembelian" as pesanan_pembelian {
+  *id : int
+  --
+  pemasok_id : int
+  dibuat_oleh : int
+  tanggal_pembuatan : datetime
+  tanggal_pengajuan : datetime
+  status_id : int
+  tanggal_diharapkan : datetime
+  biaya_pengiriman : decimal(19,4)
+  pajak : decimal(19,4)
+  tanggal_pembayaran : datetime
+  jumlah_pembayaran : decimal(19,4)
+  metode_pembayaran : varchar(50)
+  catatan : longtext
+  disetujui_oleh : int
+  tanggal_persetujuan : datetime
+  diajukan_oleh : int
+}
+
+entity "detail_pesanan_pembelian" as detail_pesanan_pembelian {
+  *id : int
+  --
+  pesanan_pembelian_id : int
+  produk_id : int
+  jumlah : decimal(18,4)
+  harga_unit_satuan : decimal(19,4)
+  tanggal_diterima : datetime
+  diposting_ke_inventori : tinyint
+  inventori_id : int
+}
+
+entity "transaksi_inventori" as transaksi_inventori {
+  *id : int
+  --
+  jenis_transaksi : tinyint
+  tanggal_transaksi_dibuat : datetime
+  tanggal_transaksi_diubah : datetime
+  produk_id : int
+  jumlah : int
+  pesanan_pembelian_id : int
+  pesanan_pelanggan_id : int
+  komentar : varchar(255)
+}
+
+entity "jenis_transaksi_inventori" as jenis_transaksi_inventori {
+  *id : tinyint
+  --
+  nama_jenis : varchar(50)
+}
+
+entity "perusahaan_pengiriman" as perusahaan_pengiriman {
+  *id : int
+  --
+  nama_perusahaan : varchar(50)
+  nama_depan : varchar(50)
+  nama_belakang : varchar(50)
+  email : varchar(50)
+  jabatan : varchar(50)
+  telepon_bisnis : varchar(25)
+  telepon_rumah : varchar(25)
+  telepon_mobile : varchar(25)
+  no_fax : varchar(25)
+  alamat : longtext
+  kota : varchar(50)
+  provinsi : varchar(50)
+  kode_pos : varchar(15)
+  negara : varchar(50)
+  situs_web : longtext
+  catatan : longtext
+  lampiran : longblob
+}
+
+entity "status_pesanan" as status_pesanan {
+  *id : tinyint
+  --
+  nama_status : varchar(50)
+}
+
+entity "status_pajak_pesanan" as status_pajak_pesanan {
+  *id : tinyint
+  --
+  nama_status_pajak : varchar(50)
+}
+
+entity "status_detail_pesanan" as status_detail_pesanan {
+  *id : int
+  --
+  nama_status : varchar(50)
+}
+
+entity "status_pesanan_pembelian" as status_pesanan_pembelian {
+  *id : int
+  --
+  status : varchar(50)
+}
+
+' Relationships
+karyawan ||--o{ karyawan_hak_akses : has
+hak_akses ||--o{ karyawan_hak_akses : has
+
+pelanggan ||--o{ pesanan : places
+karyawan ||--o{ pesanan : handles
+perusahaan_pengiriman ||--o{ pesanan : ships
+status_pesanan ||--o{ pesanan : has
+status_pajak_pesanan ||--o{ pesanan : has
+
+pesanan ||--o{ detail_pesanan : contains
+produk ||--o{ detail_pesanan : listed_in
+status_detail_pesanan ||--o{ detail_pesanan : has
+
+pesanan ||--o{ invoice : generates
+
+pemasok ||--o{ pesanan_pembelian : supplies
+karyawan ||--o{ pesanan_pembelian : creates
+status_pesanan_pembelian ||--o{ pesanan_pembelian : has
+
+pesanan_pembelian ||--o{ detail_pesanan_pembelian : contains
+produk ||--o{ detail_pesanan_pembelian : ordered
+transaksi_inventori ||--o{ detail_pesanan_pembelian : records
+
+produk ||--o{ transaksi_inventori : tracked_by
+jenis_transaksi_inventori ||--o{ transaksi_inventori : types
+pesanan ||--o{ transaksi_inventori : generates_sales
+pesanan_pembelian ||--o{ transaksi_inventori : generates_purchases
+
+@enduml
