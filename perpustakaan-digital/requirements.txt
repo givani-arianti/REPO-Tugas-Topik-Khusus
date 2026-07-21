@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+motor
+pymongo
+elasticsearch==8.13.0
+python-dotenv
+pydantic
+bson

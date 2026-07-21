@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Perpustakaan Digital</title>
+  <meta name="description" content="Sistem manajemen perpustakaan digital berbasis FastAPI dan Elasticsearch"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============================================================
+     TOP HEADER BAR
+============================================================ -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="logo-icon"></div>
+    <h1>Perpustakaan <span>Digital</span></h1>
+  </div>
+  <div class="topbar-right">
+    <div class="notif-bell" onclick="showSection('booking')" style="position:relative; cursor:pointer; font-size: 1.2rem; display:flex; align-items:center; margin-right: 15px;">
+      <i class="fas fa-bell"></i>
+      <span id="booking-badge" class="badge-counter" style="display:none;">0</span>
+    </div>
+    <span class="topbar-time" id="clock">--:--:--</span>
+    <div class="user-chip" id="user-chip">
+      <div class="user-avatar" id="user-initials">A</div>
+      <span id="user-name">Administrator</span>
+    </div>
+    <button class="btn-logout" onclick="handleLogout()"> Keluar</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     APP BODY
+============================================================ -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Menu Utama</div>
+
+    <button class="nav-item active" id="nav-buku" onclick="showSection('buku')">
+      <div class="nav-icon"><i class="fas fa-book"></i></div>
+      Manajemen Buku
+    </button>
+
+    <button class="nav-item" id="nav-anggota" onclick="showSection('anggota')">
+      <div class="nav-icon"><i class="fas fa-users"></i></div>
+      Manajemen Anggota
+    </button>
+
+    <button class="nav-item" id="nav-peminjaman" onclick="showSection('peminjaman')">
+      <div class="nav-icon"><i class="fas fa-clipboard-list"></i></div>
+      Peminjaman Buku
+    </button>
+
+    <button class="nav-item" id="nav-booking" onclick="showSection('booking')">
+      <div class="nav-icon"><i class="fas fa-bell"></i></div>
+      Booking Masuk
+    </button>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ===================== SECTION BUKU ===================== -->
+    <div id="buku" class="section active">
+      <div class="page-header">
+        <h2> Manajemen Buku</h2>
+        <p>Tambah, cari, dan kelola seluruh koleksi buku perpustakaan</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row" id="stats-buku">
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fas fa-book"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-total-buku">—</h3>
+            <p>Total Koleksi</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-stok-ada">—</h3>
+            <p>Buku Tersedia</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-stok-habis">—</h3>
+            <p>Stok Habis</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Tambah Buku -->
+      <div class="card">
+        <div class="card-header">
+          <span><i class="fas fa-plus"></i></span>
+          <h3>Tambah Buku Baru</h3>
+          <span class="card-badge">Form</span>
+        </div>
+        <div id="alert-buku" class="alert"></div>
+        <form id="form-buku" onsubmit="event.preventDefault(); tambahBuku()">
+          <div class="form-grid">
+            <div class="form-group-field">
+              <label>Judul Buku *</label>
+              <input id="b-judul" placeholder="Misal: Laskar Pelangi" required/>
+            </div>
+            <div class="form-group-field">
+              <label>Penulis *</label>
+              <input id="b-penulis" placeholder="Misal: Andrea Hirata" required/>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group-field">
+              <label>Genre * <small style="text-transform:none;font-weight:400;"></small></label>
+              <div class="genre-dropdown" id="genre-dropdown">
+                <div class="genre-trigger" onclick="toggleGenreDropdown()">
+                  <span id="genre-display">— Pilih Genre —</span>
+                  <i class="fas fa-chevron-down" id="genre-chevron" style="font-size:0.75rem;color:#94a3b8;transition:transform 0.2s;"></i>
+                </div>
+                <div class="genre-options" id="genre-options">
+                  <label class="genre-option"><input type="checkbox" value="fiksi" onchange="updateGenreDisplay()"> Fiksi</label>
+                  <label class="genre-option"><input type="checkbox" value="non-fiksi" onchange="updateGenreDisplay()"> Non-Fiksi</label>
+                  <label class="genre-option"><input type="checkbox" value="novel" onchange="updateGenreDisplay()"> Novel</label>
+                  <label class="genre-option"><input type="checkbox" value="sastra" onchange="updateGenreDisplay()"> Sastra</label>
+                  <label class="genre-option"><input type="checkbox" value="sains" onchange="updateGenreDisplay()"> Sains</label>
+                  <label class="genre-option"><input type="checkbox" value="teknologi" onchange="updateGenreDisplay()"> Teknologi</label>
+                  <label class="genre-option"><input type="checkbox" value="sejarah" onchange="updateGenreDisplay()"> Sejarah</label>
+                  <label class="genre-option"><input type="checkbox" value="biografi" onchange="updateGenreDisplay()"> Biografi</label>
+                  <label class="genre-option"><input type="checkbox" value="pendidikan" onchange="updateGenreDisplay()"> Pendidikan</label>
+                  <label class="genre-option"><input type="checkbox" value="agama" onchange="updateGenreDisplay()"> Agama</label>
+                  <label class="genre-option"><input type="checkbox" value="psikologi" onchange="updateGenreDisplay()"> Psikologi</label>
+                  <label class="genre-option"><input type="checkbox" value="bisnis" onchange="updateGenreDisplay()"> Bisnis</label>
+                </div>
+              </div>
+              <input type="hidden" id="b-genre" required/>
+            </div>
+          </div>
+          <div class="form-grid cols-2">
+            <div class="form-group-field">
+              <label>Tahun Terbit *</label>
+              <input id="b-tahun" type="number" placeholder="2023" min="1900" max="2099" required/>
+            </div>
+            <div class="form-group-field">
+              <label>Jumlah Stok *</label>
+              <input id="b-stok" type="number" placeholder="10" min="1" required/>
+            </div>
+          </div>
+          <div class="form-grid cols-2">
+            <div class="form-group-field">
+              <label>Deskripsi <small style="text-transform:none;font-weight:400;">(opsional)</small></label>
+              <input id="b-deskripsi" placeholder="Deskripsi singkat..."/>
+            </div>
+            <div class="form-group-field">
+              <label>Cover Buku <small style="text-transform:none;font-weight:400;">(opsional)</small></label>
+              <div class="upload-area" id="upload-area" onclick="document.getElementById('b-cover-file').click()">
+                <div class="upload-preview" id="upload-preview">
+                  <i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:#94a3b8;margin-bottom:6px;"></i>
+                  <p style="color:#94a3b8;font-size:0.82rem;margin:0;">Klik untuk pilih gambar</p>
+                  <p style="color:#cbd5e1;font-size:0.75rem;margin:4px 0 0;">JPG, PNG, WEBP (maks. 2MB)</p>
+                </div>
+                <img id="preview-img" src="" alt="Preview" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;">
+              </div>
+              <input type="file" id="b-cover-file" accept="image/*" style="display:none;" onchange="handleCoverUpload(event)">
+              <input type="hidden" id="b-cover">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="btn-submit-buku" class="btn btn-primary"> Simpan Buku</button>
+            <button type="reset" class="btn btn-outline" onclick="resetBukuForm()"> Batal / Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-bar">
+        <span></span>
+        <input id="search-q" placeholder="Cari judul, penulis, atau deskripsi..."/>
+        <select id="search-genre">
+          <option value="">Semua Genre</option>
+          <option>fiksi</option>
+          <option>novel</option>
+          <option>sains</option>
+          <option>sejarah</option>
+          <option>biografi</option>
+          <option>teknologi</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="carieBuku()">Cari</button>
+        <button class="btn btn-outline btn-sm" onclick="loadBuku()">Semua</button>
+      </div>
+
+      <!-- Tabel Buku -->
+      <div class="table-wrap">
+        <div class="table-head-bar">
+          <h4>Daftar Koleksi Buku</h4>
+          <span class="table-count" id="count-buku">0 buku</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Judul & Penulis</th>
+              <th>Genre</th>
+              <th>Tahun</th>
+              <th>Stok</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="buku-table">
+            <tr><td colspan="7"><div class="empty-state"><div class="empty-icon"></div><p>Memuat data...</p></div></td></tr>
+          </tbody>
+        </table>
+        <div class="pagination-wrap" id="pagination-buku"></div>
+      </div>
+    </div>
+
+    <!-- ================== SECTION ANGGOTA ================== -->
+    <div id="anggota" class="section">
+      <div class="page-header">
+        <h2> Manajemen Anggota</h2>
+        <p>Daftarkan dan kelola data anggota perpustakaan</p>
+      </div>
+
+      <!-- Form Tambah Anggota -->
+      <div class="card">
+        <div class="card-header">
+          <span><i class="fas fa-plus"></i></span>
+          <h3>Daftarkan Anggota Baru</h3>
+          <span class="card-badge">Form</span>
+        </div>
+        <div id="alert-anggota" class="alert"></div>
+        <form id="form-anggota" onsubmit="event.preventDefault(); tambahAnggota()">
+          <div class="form-grid cols-3">
+            <div class="form-group-field">
+              <label>Nama Lengkap *</label>
+              <input id="m-nama" list="booking-users-list" placeholder="Misal: Budi Santoso" required autocomplete="off"/>
+              <datalist id="booking-users-list"></datalist>
+            </div>
+            <div class="form-group-field">
+              <label>Email *</label>
+              <input id="m-email" type="email" placeholder="budi@email.com" required/>
+            </div>
+            <div class="form-group-field">
+              <label>No. HP *</label>
+              <input id="m-nohp" placeholder="08123456789" required/>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"> Daftarkan</button>
+            <button type="reset" class="btn btn-outline"> Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Anggota -->
+      <div class="table-wrap">
+        <div class="table-head-bar">
+          <h4>Daftar Anggota Terdaftar</h4>
+          <span class="table-count" id="count-anggota">0 anggota</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Anggota</th>
+              <th>Email</th>
+              <th>No. HP</th>
+              <th>Tgl. Daftar</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="anggota-table">
+            <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👥</div><p>Memuat data...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================== SECTION PEMINJAMAN ================== -->
+    <div id="peminjaman" class="section">
+      <div class="page-header">
+        <h2> Manajemen Peminjaman</h2>
+        <p>Catat peminjaman buku dan pantau status pengembalian</p>
+      </div>
+
+      <!-- Form Catat Peminjaman -->
+      <div class="card">
+        <div class="card-header">
+          <span><i class="fas fa-plus"></i></span>
+          <h3>Catat Peminjaman Baru</h3>
+          <span class="card-badge">Form</span>
+        </div>
+        <div id="alert-loan" class="alert"></div>
+        <form id="form-loan" onsubmit="event.preventDefault(); pinjamBuku()">
+          <div class="form-grid">
+            <div class="form-group-field">
+              <label>Pilih Anggota *</label>
+              <select id="l-member" required>
+                <option value="">— Pilih Anggota —</option>
+              </select>
+            </div>
+            <div class="form-group-field">
+              <label>Pilih Buku * <small style="text-transform:none;font-weight:400;"></small></label>
+              <select id="l-book" required>
+                <option value="">— Pilih Buku —</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group-field">
+              <label> Tanggal Pinjam *</label>
+              <input id="l-tgl-pinjam" type="date" required onchange="updateMaxTglKembali()"/>
+            </div>
+            <div class="form-group-field">
+              <label> Tanggal Kembali * <span style="color:#e94560;font-weight:600;">(maks. 1 bulan)</span></label>
+              <input id="l-tgl-kembali" type="date" required/>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"> Catat Peminjaman</button>
+            <button type="reset" class="btn btn-outline"> Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Peminjaman -->
+      <div class="table-wrap">
+        <div class="table-head-bar">
+          <h4>Riwayat Peminjaman</h4>
+          <span class="table-count" id="count-loan">0 data</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Anggota</th>
+              <th>Judul Buku</th>
+              <th>Tgl. Pinjam</th>
+              <th>Tgl. Kembali</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="loan-table">
+            <tr><td colspan="7"><div class="empty-state"><div class="empty-icon"></div><p>Memuat data...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================== SECTION BOOKING ================== -->
+    <div id="booking" class="section">
+      <div class="page-header">
+        <h2> Booking Masuk</h2>
+        <p>Kelola permintaan booking buku dari pengguna</p>
+      </div>
+      <div class="stats-row cols-4" id="stats-booking">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-bookmark"></i></div>
+          <div class="stat-info"><h3 id="stat-total-booking">—</h3><p>Total Booking</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="fas fa-clock"></i></div>
+          <div class="stat-info"><h3 id="stat-pending-booking">—</h3><p>Pending</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info"><h3 id="stat-confirmed-booking">—</h3><p>Confirmed</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+          <div class="stat-info"><h3 id="stat-rejected-booking">—</h3><p>Rejected</p></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head-bar">
+          <h4>Daftar Booking</h4>
+          <span class="table-count" id="count-booking">0 data</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>User</th><th>Email</th><th>Buku</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="booking-table">
+            <tr><td colspan="9"><div class="empty-state"><div class="empty-icon"></div><p>Memuat data...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal Booking Action -->
+<div id="booking-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h3 id="modal-title">Konfirmasi Booking</h3>
+    <p>Berikan pesan untuk pengguna (opsional):</p>
+    <textarea id="modal-pesan" rows="3" style="width:100%; margin:10px 0; padding:8px; border-radius:5px; border:1px solid #ccc;"></textarea>
+    <div class="form-actions" style="justify-content: flex-end;">
+      <button class="btn btn-outline" onclick="closeBookingModal()">Batal</button>
+      <button id="btn-submit-booking" class="btn btn-primary" onclick="submitBookingAction()">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Logout Confirmation -->
+<div id="logout-modal" class="modal-overlay">
+  <div class="modal-content" style="text-align:center; padding:32px 28px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,#245a42);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <i class="fas fa-sign-out-alt" style="font-size:1.4rem;color:#fff;"></i>
+    </div>
+    <h3 style="margin-bottom:8px;font-size:1.15rem;">Keluar dari Sistem?</h3>
+    <p style="color:#94a3b8;font-size:0.88rem;margin-bottom:24px;">Yakin ingin mengakhiri sesi dan kembali ke halaman login?</p>
+    <div class="form-actions" style="justify-content:center;gap:12px;">
+      <button class="btn btn-outline" onclick="closeLogoutModal()">Batal</button>
+      <button class="btn btn-primary" style="background:linear-gradient(135deg,#2d6a4f,#245a42);border:none;" onclick="confirmLogout()">
+        <i class="fas fa-sign-out-alt"></i> Ya, Keluar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Sistem Perpustakaan Digital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      display: flex;
+      background: #f5f5f0;
+    }
+
+    /* ===== KIRI: FOTO PERPUSTAKAAN ===== */
+    .left-panel {
+      flex: 1.2;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Overlay gradient premium di atas foto supaya teks terbaca tajam */
+    .left-panel .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.05) 0%, rgba(17, 24, 39, 0.5) 45%, rgba(17, 24, 39, 0.95) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 56px 52px;
+    }
+
+    .overlay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 30px;
+      width: fit-content;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .overlay h2 {
+      color: white;
+      font-size: 2.4rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .overlay p {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      max-width: 420px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .overlay-stats {
+      display: flex;
+      gap: 36px;
+      margin-top: 32px;
+      padding: 20px 24px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 100%);
+      border-left: 2px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(4px);
+    }
+
+    .stat-item { color: white; }
+    .stat-item strong {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stat-item span {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* ===== KANAN: FORM LOGIN ===== */
+    .right-panel {
+      width: 440px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 48px 48px 56px 48px;
+      box-shadow: -4px 0 30px rgba(0,0,0,0.08);
+      overflow-y: auto;
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 48px;
+    }
+
+    .login-logo .logo-box {
+      width: 40px; height: 40px;
+      background: #2d6a4f;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .login-logo .logo-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.2;
+    }
+
+    .login-logo .logo-text span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #888;
+    }
+
+    .login-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      color: #888;
+      font-size: 0.88rem;
+      margin-bottom: 36px;
+    }
+
+    .form-field {
+      margin-bottom: 18px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 7px;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .form-field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: 'Inter', sans-serif;
+      color: #222;
+      background: #fafafa;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .form-field input:focus {
+      border-color: #2d6a4f;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+    }
+
+    .form-field input::placeholder { color: #ccc; }
+
+    .btn-masuk {
+      width: 100%;
+      padding: 13px;
+      background: #2d6a4f;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-masuk:hover { background: #245a42; }
+    .btn-masuk:active { transform: scale(0.99); }
+
+    .error-box {
+      background: #fff5f5;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0;
+    }
+
+    .divider hr {
+      flex: 1;
+      border: none;
+      border-top: 1px solid #ebebeb;
+    }
+
+    .divider span {
+      color: #bbb;
+      font-size: 0.78rem;
+    }
+
+    /* Info akun demo */
+    .demo-box {
+      background: #f0faf4;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+
+    .demo-box p {
+      font-size: 0.78rem;
+      color: #065f46;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .demo-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .demo-item {
+      background: white;
+      border: 1px solid #d1fae5;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      color: #047857;
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    .login-footer {
+      margin-top: 36px;
+      text-align: center;
+      color: #bbb;
+      font-size: 0.75rem;
+    }
+
+    .switch-text {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .switch-text a {
+      color: #2d6a4f;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .switch-text a:hover {
+      color: #1b4d36;
+      text-decoration: underline;
+    }
+
+    .success-box {
+      background: #f0faf4;
+      border: 1.5px solid #a7f3d0;
+      color: #065f46;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      margin-top: 14px;
+      display: none;
+    }
+
+
+    /* RESPONSIVE */
+    @media (max-width: 820px) {
+      .left-panel { display: none; }
+      .right-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KIRI: FOTO PERPUSTAKAAN -->
+  <div class="left-panel">
+    <img src="img/library_bg.jpg" alt="Perpustakaan Digital"/>
+    <div class="overlay">
+      <div class="overlay-badge">📚 Sistem Perpustakaan Digital</div>
+      <h2>Kelola Perpustakaan<br/>dengan Lebih Mudah</h2>
+      <p>Platform manajemen koleksi buku, anggota, dan peminjaman yang terintegrasi dalam satu sistem.</p>
+      <div class="overlay-stats">
+        <div class="stat-item">
+          <strong id="ol-buku">—</strong>
+          <span>Koleksi Buku</span>
+        </div>
+        <div class="stat-item">
+          <strong id="ol-anggota">—</strong>
+          <span>Anggota Aktif</span>
+        </div>
+        <div class="stat-item">
+          <strong id="ol-pinjam">—</strong>
+          <span>Sedang Dipinjam</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KANAN: FORM LOGIN -->
+  <div class="right-panel">
+
+    <div class="login-logo">
+      <div class="logo-box">📖</div>
+      <div class="logo-text">
+        Perpustakaan Digital
+        <span>Sistem Manajemen Perpustakaan</span>
+      </div>
+    </div>
+
+    <!-- CONTAINER LOGIN -->
+    <div id="login-container">
+      <h2 class="login-title">Masuk ke Sistem</h2>
+      <p class="login-subtitle">Silakan masuk menggunakan akun Anda</p>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="form-field">
+          <label>Email</label>
+          <div class="input-group">
+            <input id="inp-user" type="email" placeholder="Masukkan email" autocomplete="email" required/>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Password</label>
+          <div class="input-group">
+            <input id="inp-pass" type="password" placeholder="Masukkan password" autocomplete="current-password" required/>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Konfirmasi Password</label>
+          <div class="input-group">
+            <input id="inp-pass-confirm" type="password" placeholder="Ulangi password Anda" required/>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-masuk" id="btn-masuk">Masuk ke Dashboard</button>
+        <div class="error-box" id="error-box">⚠️ Email atau password salah. Silakan coba lagi.</div>
+      </form>
+
+      <p class="switch-text">
+        Belum punya akun? <a onclick="toggleAuth(true)">Daftar di sini</a>
+      </p>
+    </div>
+
+    <!-- CONTAINER REGISTRASI -->
+    <div id="register-container" style="display: none;">
+      <h2 class="login-title">Daftar Akun Baru</h2>
+      <p class="login-subtitle">Buat akun untuk mengakses Sistem Perpustakaan</p>
+
+      <form onsubmit="handleRegister(event)">
+        <div class="form-field">
+          <label>Nama Lengkap</label>
+          <div class="input-group">
+            <input id="inp-reg-nama" type="text" placeholder="Nama Lengkap Anda" required/>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <div class="input-group">
+            <input id="inp-reg-email" type="email" placeholder="Masukkan email" required/>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Password</label>
+          <div class="input-group">
+            <input id="inp-reg-pass" type="password" placeholder="Buat password minimal 6 karakter" required minlength="6"/>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Konfirmasi Password</label>
+          <div class="input-group">
+            <input id="inp-reg-pass-confirm" type="password" placeholder="Ulangi password Anda" required/>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-masuk" id="btn-daftar">Daftar Akun</button>
+        <div class="error-box" id="error-reg-box">⚠️ Registrasi gagal. Silakan coba lagi.</div>
+        <div class="success-box" id="success-reg-box">✅ Registrasi berhasil! Mengalihkan ke halaman login...</div>
+      </form>
+
+      <p class="switch-text">
+        Sudah punya akun? <a onclick="toggleAuth(false)">Masuk di sini</a>
+      </p>
+    </div>
+
+
+
+    <p class="login-footer">© 2026 Givani Arianti. Semua Hak Cipta Dilindungi. Dikembangkan demi mendukung kelancaran studi akademik.</p>
+  </div>
+
+  <script>
+    // Cek sudah login → langsung ke dashboard
+    if (localStorage.getItem("isLoggedIn") === "true") {
+      if (localStorage.getItem("userRole") === "admin") {
+        window.location.href = "index.html";
+      } else {
+        window.location.href = "user_dashboard.html";
+      }
+    }
+
+    // Load statistik di overlay kiri
+    const API = "http://localhost:8000";
+    async function loadStats() {
+      try {
+        const [b, m, l] = await Promise.all([
+          fetch(`${API}/books/`).then(r => r.json()),
+          fetch(`${API}/members/`).then(r => r.json()),
+          fetch(`${API}/loans/`).then(r => r.json())
+        ]);
+        document.getElementById("ol-buku").textContent    = b.length;
+        document.getElementById("ol-anggota").textContent = m.length;
+        document.getElementById("ol-pinjam").textContent  = l.filter(x => x.status === "dipinjam").length;
+      } catch (_) {}
+    }
+    loadStats();
+
+    function toggleAuth(showRegister) {
+      const loginContainer = document.getElementById("login-container");
+      const registerContainer = document.getElementById("register-container");
+      
+      // Clear errors
+      document.getElementById("error-box").style.display = "none";
+      document.getElementById("error-reg-box").style.display = "none";
+      document.getElementById("success-reg-box").style.display = "none";
+
+      if (showRegister) {
+        loginContainer.style.display = "none";
+        registerContainer.style.display = "block";
+      } else {
+        loginContainer.style.display = "block";
+        registerContainer.style.display = "none";
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("inp-user").value.trim();
+      const pass = document.getElementById("inp-pass").value.trim();
+      const passConfirm = document.getElementById("inp-pass-confirm").value.trim();
+      const errBox = document.getElementById("error-box");
+      const btn    = document.getElementById("btn-masuk");
+
+      errBox.style.display = "none";
+
+      if (pass !== passConfirm) {
+        errBox.textContent = "⚠️ Password dan Konfirmasi Password tidak cocok.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Memproses...";
+
+      try {
+        const res = await fetch(`${API}/users/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: pass })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          btn.textContent = "✅ Berhasil masuk...";
+          btn.style.background = "#059669";
+          errBox.style.display = "none";
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("adminName", data.user.nama);
+          localStorage.setItem("userId", data.user.id);
+          localStorage.setItem("userEmail", data.user.email);
+          localStorage.setItem("userRole", data.user.role || "user");
+          
+          setTimeout(() => {
+            if (data.user.role === "admin") {
+              window.location.href = "index.html";
+            } else {
+              window.location.href = "user_dashboard.html";
+            }
+          }, 700);
+        } else {
+          const errData = await res.json();
+          errBox.textContent = "⚠️ " + (errData.detail || "Email atau password salah.");
+          errBox.style.display = "block";
+          btn.disabled = false;
+          btn.textContent = "Masuk ke Dashboard";
+        }
+      } catch (err) {
+        errBox.textContent = "⚠️ Gagal menghubungi server. Pastikan backend aktif.";
+        errBox.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Dashboard";
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const nama = document.getElementById("inp-reg-nama").value.trim();
+      const email = document.getElementById("inp-reg-email").value.trim();
+      const pass = document.getElementById("inp-reg-pass").value.trim();
+      const passConfirm = document.getElementById("inp-reg-pass-confirm").value.trim();
+      const errBox = document.getElementById("error-reg-box");
+      const succBox = document.getElementById("success-reg-box");
+      const btn = document.getElementById("btn-daftar");
+
+      errBox.style.display = "none";
+      succBox.style.display = "none";
+
+      if (pass !== passConfirm) {
+        errBox.textContent = "⚠️ Password dan Konfirmasi Password tidak cocok.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Memproses...";
+
+      try {
+        const res = await fetch(`${API}/users/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nama, email: email, password: pass })
+        });
+
+        if (res.ok) {
+          succBox.style.display = "block";
+          btn.style.background = "#059669";
+          btn.textContent = "✅ Berhasil Terdaftar";
+          
+          setTimeout(() => {
+            toggleAuth(false);
+            // Autofill email
+            document.getElementById("inp-user").value = email;
+            document.getElementById("inp-pass").value = "";
+            document.getElementById("inp-pass-confirm").value = "";
+            // Reset register form
+            document.getElementById("inp-reg-nama").value = "";
+            document.getElementById("inp-reg-email").value = "";
+            document.getElementById("inp-reg-pass").value = "";
+            document.getElementById("inp-reg-pass-confirm").value = "";
+            btn.disabled = false;
+            btn.style.background = "";
+            btn.textContent = "Daftar Akun";
+          }, 1500);
+        } else {
+          const errData = await res.json();
+          errBox.textContent = "⚠️ " + (errData.detail || "Registrasi gagal. Silakan coba lagi.");
+          errBox.style.display = "block";
+          btn.disabled = false;
+          btn.textContent = "Daftar Akun";
+        }
+      } catch (err) {
+        errBox.textContent = "⚠️ Gagal menghubungi server. Pastikan backend aktif.";
+        errBox.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Daftar Akun";
+      }
+    }
+  </script>
+</body>
+</html>

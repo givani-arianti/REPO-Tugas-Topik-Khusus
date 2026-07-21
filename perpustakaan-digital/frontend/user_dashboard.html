@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Perpustakaan Digital</title>
+    <link rel="stylesheet" href="user_style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="topbar">
+        <div class="logo">
+            <i class="fas fa-book-reader"></i> Perpustakaan Digital
+        </div>
+        <div class="topbar-right">
+            <div id="clock" class="clock">00:00:00</div>
+            <div class="user-info">
+                <div class="avatar" id="userInitials">U</div>
+                <div style="display:flex;flex-direction:column;line-height:1.2;">
+                    <span id="userName" style="font-weight:600;font-size:0.9rem;">User Name</span>
+                    <span id="userEmail" style="font-size:0.75rem;color:var(--text-muted);"></span>
+                </div>
+            </div>
+            <button onclick="logout()" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <ul class="menu">
+                <li class="active" onclick="showSection('katalog')">
+                    <i class="fas fa-book"></i> Katalog Buku
+                </li>
+                <li onclick="showSection('booking-saya')">
+                    <i class="fas fa-bookmark"></i> Booking Saya
+                </li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <!-- Section Katalog -->
+            <div id="katalog" class="section active">
+                <h2>Katalog Buku</h2>
+                <div class="filters">
+                    <input type="text" id="searchInput" placeholder="Cari judul, penulis..." oninput="handleSearch()">
+                    <select id="genreFilter" onchange="handleSearch()">
+                        <option value="">Semua Genre</option>
+                        <option value="Fiksi">Fiksi</option>
+                        <option value="Non-Fiksi">Non-Fiksi</option>
+                        <option value="Sains">Sains</option>
+                        <option value="Sejarah">Sejarah</option>
+                        <option value="Teknologi">Teknologi</option>
+                        <option value="Pendidikan">Pendidikan</option>
+                    </select>
+                </div>
+                <div class="book-grid" id="bookGrid">
+                    <!-- Cards will be inserted here -->
+                </div>
+
+                <!-- ============================================================
+                     SECTION INFO LITERASI & TIPS (REALISTIK)
+                     ============================================================ -->
+                <div class="info-divider"></div>
+                <div class="info-section">
+                    <div class="info-header">
+                        <h3><i class="fas fa-feather-alt"></i> Pojok Literasi & Inspirasi</h3>
+                        <p>Tips membaca tenang, statistik belajar, dan kutipan motivasi untuk hari Anda.</p>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <!-- Card 1: Tips Membaca Tenang -->
+                        <div class="info-card tips-card">
+                            <div class="info-card-image" style="background-image: url('img/cozy_reading.png');">
+                                <span class="card-tag green-tag">Tips Membaca</span>
+                            </div>
+                            <div class="info-card-body">
+                                <h4>Tips Menikmati Bacaan dengan Tenang</h4>
+                                <ul class="tips-list">
+                                    <li>
+                                        <span class="tip-num">1</span>
+                                        <div><strong>Jauhkan Gadget:</strong> Nyalakan mode senyap atau taruh ponsel Anda di ruangan lain untuk meredam distraksi.</div>
+                                    </li>
+                                    <li>
+                                        <span class="tip-num">2</span>
+                                        <div><strong>Sudut Ruang Rileks:</strong> Cari pencahayaan hangat atau dekat jendela. Siapkan secangkir teh untuk teman membaca.</div>
+                                    </li>
+                                    <li>
+                                        <span class="tip-num">3</span>
+                                        <div><strong>Teknik 20 Menit:</strong> Jangan paksakan langsung berjam-jam. Cukup rutinkan 20 menit sehari untuk membentuk kebiasaan baik.</div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Progres Tantangan Membaca -->
+                        <div class="info-card stats-card">
+                            <div class="info-card-image" style="background-image: url('img/reading_progress.png');">
+                                <span class="card-tag blue-tag">Tantangan Bulan Ini</span>
+                            </div>
+                            <div class="info-card-body">
+                                <h4>Tantangan Literasi Juli 2026</h4>
+                                <p class="challenge-desc">Selesaikan target membaca minimal 4 buku bulan ini untuk mengasah pola pikir kreatif Anda!</p>
+                                <div class="progress-bar-container">
+                                    <div class="progress-info">
+                                        <span>Progres Anda (3 dari 4 Buku)</span>
+                                        <span>75%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 75%;"></div>
+                                    </div>
+                                </div>
+                                <div class="stats-mini-grid">
+                                    <div class="stat-mini-item">
+                                        <span class="stat-mini-val">12</span>
+                                        <span class="stat-mini-lbl">Jam Baca</span>
+                                    </div>
+                                    <div class="stat-mini-item">
+                                        <span class="stat-mini-val">3</span>
+                                        <span class="stat-mini-lbl">Buku Selesai</span>
+                                    </div>
+                                    <div class="stat-mini-item">
+                                        <span class="stat-mini-val">8.5</span>
+                                        <span class="stat-mini-lbl">Skor Literasi</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Kutipan Inspiratif & Pengumuman -->
+                        <div class="info-card quote-card">
+                            <div class="quote-header">
+                                <i class="fas fa-quote-left quote-icon"></i>
+                                <span>Kutipan Hari Ini</span>
+                            </div>
+                            <div class="quote-body">
+                                <blockquote id="random-quote">"Membaca adalah alat paling mendasar untuk menjalani kehidupan yang tenang dan bermakna."</blockquote>
+                                <cite id="random-author">— Mortimer J. Adler</cite>
+                            </div>
+                            <div class="info-card-footer">
+                                <h5><i class="fas fa-bullhorn"></i> Informasi Perpustakaan</h5>
+                                <div class="news-item">
+                                    <span class="news-date">24 Jul</span>
+                                    <p class="news-text">Perpustakaan tutup pukul 15.00 WIB untuk pemeliharaan pangkalan data Elasticsearch.</p>
+                                </div>
+                                <div class="news-item">
+                                    <span class="news-date">01 Agt</span>
+                                    <p class="news-text">Peluncuran program "Satu Buku Satu Harapan" — Kumpulkan poin literasi ekstra.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Booking Saya -->
+            <div id="booking-saya" class="section">
+                <h2>Booking Saya</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Buku</th>
+                                <th>Tanggal Booking</th>
+                                <th>Status</th>
+                                <th>Pesan Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingTableBody">
+                            <!-- Bookings will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Shared Footer -->
+            <footer class="user-footer">
+                <div class="footer-content">
+                    <p>© 2026 Givani Arianti. Semua Hak Cipta Dilindungi. Dikembangkan demi mendukung kelancaran studi akademik.</p>
+                    <div class="footer-links">
+                        <a href="#"><i class="fas fa-shield-alt"></i> Kebijakan Privasi</a>
+                        <a href="#"><i class="fas fa-question-circle"></i> Bantuan & FAQ</a>
+                        <a href="#"><i class="fas fa-envelope"></i> Hubungi Admin</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal Booking -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <h3>Konfirmasi Booking</h3>
+            <p>Apakah Anda yakin ingin mem-booking buku <strong id="modalBookTitle"></strong>?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Batal</button>
+                <button class="btn-confirm" onclick="confirmBooking()">Booking Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Logout Confirmation -->
+    <div id="logoutModal" class="modal">
+        <div class="modal-content" style="padding: 32px 28px;">
+            <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,#245a42);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <i class="fas fa-sign-out-alt" style="font-size:1.4rem;color:#fff;"></i>
+            </div>
+            <h3 style="margin-bottom:8px;font-size:1.15rem;color:#1a1a1a;">Keluar dari Sistem?</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:24px;">Yakin ingin mengakhiri sesi dan kembali ke halaman login?</p>
+            <div class="modal-actions" style="gap:12px;">
+                <button class="btn-cancel" onclick="closeLogoutModal()">Batal</button>
+                <button class="btn-confirm" style="background:linear-gradient(135deg,#2d6a4f,#245a42);border:none;color:white;" onclick="confirmLogout()">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="user_app.js"></script>
+</body>
+</html>
